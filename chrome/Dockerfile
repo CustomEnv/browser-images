@@ -28,9 +28,10 @@ RUN \
     google-chrome --version && chromedriver --version
 
 # the same setup as the selenoid chrome images: sandbox binary and managed policies
+# (Chrome for Testing ships it as chrome_sandbox since 159, previously chrome-sandbox)
 RUN \
-    chown root:root /opt/chrome-linux64/chrome-sandbox && \
-    chmod 4755 /opt/chrome-linux64/chrome-sandbox && \
+    sandbox="$(ls /opt/chrome-linux64/chrome[-_]sandbox 2>/dev/null | head -n1)" && \
+    if [ -n "$sandbox" ]; then chown root:root "$sandbox" && chmod 4755 "$sandbox"; fi && \
     mkdir -p /etc/opt/chrome/policies/managed && \
     echo '{"ComponentUpdatesEnabled": false}' > /etc/opt/chrome/policies/managed/policies.json
 
