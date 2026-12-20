@@ -9,11 +9,13 @@ on:
         options: [chrome, firefox, both]
         default: both
       chrome_version:
-        description: 'Chrome for Testing version (pin explicitly), e.g. 157.0.8103.78'
-        required: true
+        description: 'Chrome for Testing version (pin explicitly), required when browser is chrome/both, e.g. 157.0.8103.78'
+        required: false
+        default: ''
       firefox_version:
-        description: 'Firefox version (pin explicitly), e.g. 143.0'
-        required: true
+        description: 'Firefox version (pin explicitly), required when browser is firefox/both, e.g. 143.0'
+        required: false
+        default: ''
       driver_version:
         description: 'geckodriver version for firefox, ignored for chrome (its driver has the same version)'
         required: true
@@ -31,6 +33,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+
+      - name: Check chrome_version
+        if: inputs.chrome_version == ''
+        run: |
+          echo "chrome_version input is required to build the chrome image" >&2
+          exit 1
 
       - name: Lowercase image prefix
         id: image
@@ -62,6 +70,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+
+      - name: Check firefox_version
+        if: inputs.firefox_version == ''
+        run: |
+          echo "firefox_version input is required to build the firefox image" >&2
+          exit 1
 
       - name: Lowercase image prefix
         id: image
