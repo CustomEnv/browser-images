@@ -1,8 +1,8 @@
-# selenoid-browser-images
+# browser-images
 
-Browser images for the Selenium tests in CI: Xvfb + fluxbox + browser + driver, the driver
-listens on `:4444` (WebDriver at the root path). No selenoid hub is needed, the image can be
-used as a CI service container.
+Browser images for browser tests in CI: Xvfb + fluxbox + browser + driver, the driver
+listens on `:4444` (WebDriver at the root path). No hub is needed, the image can be used as a
+CI service container.
 
 ## Images
 
@@ -18,7 +18,7 @@ Both images are built by the [Build browser images](.github/workflows/build.yml)
 
 ```yaml
     services:
-      selenoid:
+      chrome:
         image: ghcr.io/customenv/chrome:157.0.8103.78
         options: --privileged --memory=4g
         ports:
