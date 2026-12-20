@@ -9,7 +9,7 @@ ARG DRIVER_VERSION
 ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates curl tar \
+        ca-certificates curl tar xz-utils \
         fluxbox xvfb x11-utils wmctrl \
         fonts-liberation fonts-dejavu-core \
         libasound2t64 libatk1.0-0t64 libdbus-1-3 libdbus-glib-1-2 libdrm2 libgbm1 libglib2.0-0t64 \
