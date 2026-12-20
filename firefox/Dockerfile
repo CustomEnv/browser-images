@@ -1,4 +1,4 @@
-# Firefox + geckodriver: https://www.mozilla.org/firefox/ and https://github.com/mozilla/geckodriver/releases
+# Firefox + geckodriver behind the selenoid driver proxy (selenoid compatibility), as in the aerokube firefox image
 ARG FIREFOX_VERSION
 ARG DRIVER_VERSION
 
@@ -9,7 +9,7 @@ ARG DRIVER_VERSION
 ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates curl tar xz-utils \
+        ca-certificates curl tar \
         fluxbox xvfb x11-utils wmctrl \
         fonts-liberation fonts-dejavu-core \
         libasound2t64 libatk1.0-0t64 libdbus-1-3 libdbus-glib-1-2 libdrm2 libgbm1 libglib2.0-0t64 \
@@ -32,13 +32,26 @@ RUN \
     rm -f /tmp/geckodriver.tar.gz && \
     geckodriver --version
 
+# selenoid serves the /wd/hub endpoint and starts geckodriver per session
+RUN \
+    curl -fsSL -o /usr/bin/selenoid \
+        "https://github.com/aerokube/selenoid/releases/download/1.11.3/selenoid_linux_amd64" && \
+    chmod +x /usr/bin/selenoid && \
+    selenoid --version
+
 RUN useradd --create-home --shell /bin/bash selenium
+
+RUN printf '{"firefox":{"default":"%s","versions":{"%s":{"image":["/usr/bin/geckodriver"]}}}}' \
+    "${FIREFOX_VERSION}" "${FIREFOX_VERSION}" > /home/selenium/browsers.json && \
+    chown selenium:selenium /home/selenium/browsers.json
 
 COPY firefox/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 USER selenium
 WORKDIR /home/selenium
+
+ENV DBUS_SESSION_BUS_ADDRESS=/dev/null
 
 EXPOSE 4444
 ENTRYPOINT ["/entrypoint.sh"]

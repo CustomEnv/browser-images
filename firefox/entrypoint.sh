@@ -3,11 +3,11 @@ SCREEN_RESOLUTION=${SCREEN_RESOLUTION:-"1920x1080x24"}
 DISPLAY_NUM=99
 export DISPLAY=":$DISPLAY_NUM"
 
-DRIVER_ARGS=${DRIVER_ARGS:-""}
+cp /home/selenium/browsers.json /tmp/browsers.json
 
 clean() {
-    if [ -n "$DRIVER_PID" ]; then
-        kill -TERM "$DRIVER_PID"
+    if [ -n "$SELENOID_PID" ]; then
+        kill -TERM "$SELENOID_PID"
     fi
     if [ -n "$XVFB_PID" ]; then
         kill -TERM "$XVFB_PID"
@@ -29,7 +29,8 @@ until [ $retcode -eq 0 ]; do
     fi
 done
 
-DISPLAY="$DISPLAY" geckodriver --host 0.0.0.0 --port 4444 ${DRIVER_ARGS} &
-DRIVER_PID=$!
+DISPLAY="$DISPLAY" /usr/bin/selenoid -conf /tmp/browsers.json -disable-docker \
+    -timeout 1h -max-timeout 24h -capture-driver-logs &
+SELENOID_PID=$!
 
 wait

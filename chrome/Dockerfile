@@ -27,6 +27,13 @@ RUN \
     rm -f /tmp/chrome.zip /tmp/chromedriver.zip && \
     google-chrome --version && chromedriver --version
 
+# the same setup as the selenoid chrome images: sandbox binary and managed policies
+RUN \
+    chown root:root /opt/chrome-linux64/chrome-sandbox && \
+    chmod 4755 /opt/chrome-linux64/chrome-sandbox && \
+    mkdir -p /etc/opt/chrome/policies/managed && \
+    echo '{"ComponentUpdatesEnabled": false}' > /etc/opt/chrome/policies/managed/policies.json
+
 RUN useradd --create-home --shell /bin/bash selenium
 
 COPY chrome/entrypoint.sh /entrypoint.sh
@@ -34,6 +41,8 @@ RUN chmod +x /entrypoint.sh
 
 USER selenium
 WORKDIR /home/selenium
+
+ENV DBUS_SESSION_BUS_ADDRESS=/dev/null
 
 EXPOSE 4444
 ENTRYPOINT ["/entrypoint.sh"]
