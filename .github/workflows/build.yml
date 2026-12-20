@@ -9,17 +9,15 @@ on:
         options: [chrome, firefox, both]
         default: both
       chrome_version:
-        description: 'Chrome for Testing version (pin explicitly), e.g. 157.0.8103.78 — https://googlechromelabs.github.io/chrome-for-testing/'
+        description: 'Chrome for Testing version (pin explicitly), e.g. 157.0.8103.78'
         required: true
-        default: '157.0.8103.78'
       firefox_version:
-        description: 'Firefox version (pin explicitly), e.g. 143.0 — https://product-details.mozilla.org/1.0/firefox_versions.json'
+        description: 'Firefox version (pin explicitly), e.g. 143.0'
         required: true
-        default: '143.0'
       driver_version:
-        description: 'geckodriver version for firefox, ignored for chrome (its driver has the same version) — https://github.com/mozilla/geckodriver/releases'
+        description: 'geckodriver version for firefox, ignored for chrome (its driver has the same version)'
         required: true
-        default: '0.37.0'
+        default: '0.37.1'
 
 permissions:
   contents: read
@@ -33,6 +31,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+
+      - name: Lowercase image prefix
+        id: image
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: echo "prefix=ghcr.io/$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v4
 
@@ -49,7 +53,7 @@ jobs:
           push: true
           build-args: |
             CHROME_VERSION=${{ inputs.chrome_version }}
-          tags: ghcr.io/${{ github.repository_owner }}/chrome:${{ inputs.chrome_version }}
+          tags: ${{ steps.image.outputs.prefix }}/chrome:${{ inputs.chrome_version }}
 
   firefox:
     if: inputs.browser == 'firefox' || inputs.browser == 'both'
@@ -58,6 +62,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+
+      - name: Lowercase image prefix
+        id: image
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: echo "prefix=ghcr.io/$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v4
 
@@ -75,4 +85,4 @@ jobs:
           build-args: |
             FIREFOX_VERSION=${{ inputs.firefox_version }}
             DRIVER_VERSION=${{ inputs.driver_version }}
-          tags: ghcr.io/${{ github.repository_owner }}/firefox:${{ inputs.firefox_version }}
+          tags: ${{ steps.image.outputs.prefix }}/firefox:${{ inputs.firefox_version }}
