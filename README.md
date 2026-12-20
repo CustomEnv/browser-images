@@ -1,0 +1,1 @@
+# selenoid-browser-images
