@@ -14,6 +14,20 @@ CI service container.
 Both images are built by the [Build browser images](.github/workflows/build.yml) workflow
 (Actions → Run workflow): pick the browser, the version and the geckodriver version.
 
+### Where to get versions
+
+Versions are pinned in the workflow inputs (no `latest` resolution), so take them from:
+
+- **Chrome / ChromeDriver** — [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/),
+  machine-readable: [`last-known-good-versions.json`](https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json)
+  (field `channels.Stable.version`). ChromeDriver always has the same version as Chrome.
+- **Firefox** — [Firefox versions JSON](https://product-details.mozilla.org/1.0/firefox_versions.json)
+  (field `LATEST_FIREFOX_VERSION`), or [mozilla.org/firefox/releases](https://www.mozilla.org/firefox/releases/).
+  Downloads use `https://download.mozilla.org/?product=firefox-<version>-ssl&os=linux64&lang=en-US`,
+  which only works for a version that actually exists.
+- **geckodriver** — [mozilla/geckodriver releases](https://github.com/mozilla/geckodriver/releases)
+  or [`releases/latest`](https://api.github.com/repos/mozilla/geckodriver/releases/latest) (`tag_name` without the leading `v`).
+
 ## Usage
 
 ```yaml
